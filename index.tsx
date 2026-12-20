@@ -247,13 +247,13 @@ const App: React.FC = () => {
 
       {/* Artists */}
       <section id="artists" className="py-20 md:py-28 bg-white">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 text-center">
-          <h2 className="text-3xl md:text-5xl font-serif mb-16">Our Artists</h2>
+        <div className="max-w-4xl mx-auto px-4 md:px-8 text-center">
+          <h2 className="text-3xl md:text-5xl font-serif mb-10 md:mb-14">Our Artists</h2>
           
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-6 gap-y-12 md:gap-x-10 md:gap-y-20">
+          <div className="grid grid-cols-3 gap-x-3 gap-y-8 sm:gap-x-6 md:gap-x-10 md:gap-y-14">
             {ARTISTS.map((artist) => (
               <div key={artist.name} className="group flex flex-col items-center">
-                <div className="relative w-full aspect-[3/4] overflow-hidden bg-gray-50 mb-4 rounded-sm">
+                <div className="relative w-full aspect-[3/4] overflow-hidden bg-gray-50 mb-3 md:mb-4 rounded-sm">
                   <img src={`${ASSET_BASE}${artist.img}`} className="w-full h-full object-cover transition duration-700 group-hover:scale-105" alt={artist.name} />
                 </div>
                 <h3 className="text-sm md:text-lg font-serif tracking-wide text-black">{artist.name}</h3>
@@ -261,7 +261,7 @@ const App: React.FC = () => {
                   <a 
                     href={`https://www.instagram.com/${artist.ig}`} 
                     target="_blank"
-                    className="mt-2 inline-flex items-center gap-1 text-[10px] md:text-[11px] font-bold text-gray-400 hover:text-black transition-colors uppercase tracking-[0.1em]"
+                    className="mt-1 inline-flex items-center min-h-6 gap-1 text-[10px] md:text-[11px] font-bold text-gray-500 hover:text-black transition-colors uppercase sm:tracking-[0.1em]"
                   >
                     <Instagram size={12} /> Portfolio
                   </a>
