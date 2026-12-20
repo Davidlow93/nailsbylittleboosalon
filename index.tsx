@@ -31,8 +31,7 @@ const ARTISTS = [
   { name: 'Gisselle', img: 'gs.jpg', ig: 'gesso.atelier_' },
   { name: 'Jayee', img: 'jy.jpg', ig: 'atelier_du_joue' },
   { name: 'Wen Jing', img: 'wj.jpg', ig: 'lu.u_atelier' },
-  { name: 'Yi Xuan', img: 'yx.jpg' },
-  { name: 'Ting Ting', img: 'tt.jpg' },
+  { name: 'Sook Wei', img: 'sook-wei.webp' },
 ];
 
 const COURSES = [
