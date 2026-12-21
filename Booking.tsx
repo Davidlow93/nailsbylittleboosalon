@@ -1,7 +1,6 @@
 import React,{useState,useRef,useEffect} from 'react';
-const blank=()=>({mani:'',pedi:'',mr:'No',pr:'No',md:'No',pd:'No',extension:'No',artist:'Any available'});
-const services=['No','Classic Gel','Japanese Gel (Overlay)','Removal only','Other / advice'];
-const designs=['No','Classic','Exclusive','Not sure'];
+const blank=()=>({mani:'',pedi:'',mr:'No',pr:'No',md:'No',pd:'No',extension:'No',pe:'No',artist:'Any available'});
+const yn=['Yes','No'];
 export default function Booking({phone,artists,close}:{phone:string,artists:string[],close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null);
  const [people,set]=useState([blank()]);
@@ -11,7 +10,24 @@ export default function Booking({phone,artists,close}:{phone:string,artists:stri
    dialog.showModal();
    const before=document.body.style.overflow;
    document.body.style.overflow='hidden';
-   return ()=>{document.body.style.overflow=before;dialog.close()};
+   const viewport=window.visualViewport;
+   const fit=()=>{
+     if(!viewport)return;
+     dialog.style.setProperty('--visible',viewport.height+'px');
+     dialog.style.setProperty('--offset',viewport.offsetTop+'px');
+     const input=document.activeElement;
+     if(input instanceof HTMLElement && input.matches('input:not([type=radio]),textarea,select') && dialog.contains(input)){
+       input.scrollIntoView({block:'nearest',behavior:'instant'});
+     }
+   };
+   fit();
+   viewport?.addEventListener('resize',fit);
+   viewport?.addEventListener('scroll',fit);
+   return ()=>{
+     viewport?.removeEventListener('resize',fit);
+     viewport?.removeEventListener('scroll',fit);
+     document.body.style.overflow=before;dialog.close()
+   };
  },[]);
  const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kuala_Lumpur'}).format(new Date());
  function send(e:React.FormEvent<HTMLFormElement>){
@@ -25,11 +41,9 @@ export default function Booking({phone,artists,close}:{phone:string,artists:stri
      if(g.mani==='No'&&g.pedi==='No')return fail('Please select a service for guest '+(i+1)+'.');
      lines.push('','Guest '+(i+1)+' · '+g.artist);
      for(const k of ['mani','pedi'] as const){
-       if(g[k]==='No')continue;
-       lines.push((k==='mani'?'Manicure: ':'Pedicure: ')+g[k]);
-       if(g[k]==='Removal only')continue;
-       lines.push('Removal: '+(k==='mani'?g.mr:g.pr),'Design: '+(k==='mani'?g.md:g.pd));
-       if(k==='mani')lines.push('Extension: '+g.extension);
+       lines.push((k==='mani'?'Classic gel manicure: ':'Classic gel pedicure: ')+g[k]);
+       if(g[k]==='Yes')lines.push('Removal: '+(k==='mani'?g.mr:g.pr),
+         'Extension: '+(k==='mani'?g.extension:g.pe),'Design: '+(k==='mani'?g.md:g.pd));
      }
    }
    if(value('notes'))lines.push('','Notes: '+value('notes'));
@@ -40,19 +54,40 @@ export default function Booking({phone,artists,close}:{phone:string,artists:stri
  <header><div><small>Sunway Geo · KL</small><h2 id="request">Book a visit</h2></div><button type="button" aria-label="Close" onClick={close}>×</button></header>
  <form onSubmit={send} onChange={()=>fail('')}>
  <label>Your name<input name="name" autoComplete="name" required maxLength={80}/></label>
- <div className="pair"><label>Preferred date<input type="date" name="date" min={today()} required/></label><label>Preferred time<input name="time" placeholder="Flexible" maxLength={50}/></label></div>
+ <div className="pair"><label>Preferred date<input type="date" name="date" min={today()} required/></label><label>Preferred time <small>(optional)</small><input type="time" name="time"/></label></div>
  <div className="pax">Pax <button type="button" disabled={people.length===1} aria-label="Remove guest" onClick={()=>{set(people.slice(0,-1));fail('')}}>–</button>{people.length}<button type="button" aria-label="Add guest" onClick={()=>set([...people,blank()])}>+</button></div>
  {people.map((g,i)=>{
-    const field=(key:keyof typeof g,label:string,options:string[])=><label>{label}<select required value={g[key]} onChange={e=>set(people.map((v,j)=>j===i?{...v,[key]:e.target.value}:v))}>
-    <option disabled value="">Choose…</option>{options.map(o=><option key={o}>{o}</option>)}</select></label>;
+    const change=(key:keyof typeof g,value:string)=>set(people.map((v,j)=>j===i?{...v,[key]:value}:v));
+    const field=(key:keyof typeof g,label:string,options=yn)=>
+      <div className="choice" role="group" aria-label={label}>
+        <span>{label}</span>
+        <div>{options.map(o=><label key={o}>
+          <input type="radio" required name={i+'-'+key} value={o} checked={g[key]===o} onChange={()=>change(key,o)}/>
+          <span>{o}</span>
+        </label>)}</div>
+      </div>;
     return <fieldset key={i}><legend>Guest {i+1}</legend>
-    {field('artist','Preferred artist',['Any available',...artists])}
-    {(['mani','pedi'] as const).map(k=><div key={k}>
-    {field(k,k==='mani'?'Manicure':'Pedicure',services)}
-    {g[k]&&!['No','Removal only'].includes(g[k])&&<>
-    <div className="pair">{field(k==='mani'?'mr':'pr','Removal',['No','Yes'])}{field(k==='mani'?'md':'pd','Design',designs)}</div>
-    {k==='mani'&&field('extension','Extension',['No','Full set',...Array.from({length:9},(_,j)=>(j+1)+(j?' nails':' nail'))])}
-    </>}</div>)}</fieldset>
+    <label>Preferred artist<select value={g.artist} onChange={e=>change('artist',e.target.value)}>
+      {['Any available',...artists].map(a=><option key={a}>{a}</option>)}
+    </select></label>
+    <p className="artistNote">Shean Yuan (SY), Ke Xin (KX) and Ivy do not offer single-colour sets.</p>
+    <div className="service">
+      {field('mani','Classic gel manicure')}
+      {g.mani==='Yes'&&<>
+        {field('mr','Removal')}
+        {field('extension','Extension',['Full set','Few nails','No'])}
+        {field('md','Design',['Simple','Exclusive','No'])}
+      </>}
+    </div>
+    <div className="service">
+      {field('pedi','Classic gel pedicure')}
+      {g.pedi==='Yes'&&<>
+        {field('pr','Removal')}
+        {field('pe','Extension')}
+        {field('pd','Design')}
+      </>}
+    </div>
+    </fieldset>
  })}
  <label>Notes (optional)<textarea name="notes" placeholder="Other dates, services or design requests" maxLength={400}/></label>
  <p>Review and send your request in WhatsApp. Our KL team will confirm availability, price, duration and deposit.</p>
