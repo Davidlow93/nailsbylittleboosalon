@@ -1,3 +1,5 @@
+import './studio.css';
+import Booking from './Booking';
 
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -14,8 +16,7 @@ import {
 } from 'lucide-react';
 
 // --- Constants & Assets ---
-const ASSET_BASE = "https://raw.githubusercontent.com/Davidlow93/nailsbylittleboosalon/main/assets/";
-const LOGO_URL = `${ASSET_BASE}logo%20round.png`; // Updated to the new logo
+const ASSET_BASE = "/kl/";
 const WHATSAPP_NUMBER = "60183887390";
 const WECHAT_ID = "Nailsbylittleboo";
 
@@ -89,6 +90,8 @@ const App: React.FC = () => {
     images: [],
     index: 0
   });
+  const [booking,book]=useState(false);
+  const [menu,toggle]=useState(false);
   const [currentHero, setCurrentHero] = useState(0);
 
   useEffect(() => {
@@ -134,7 +137,7 @@ const App: React.FC = () => {
           )}
 
           <img 
-            src={lightbox.images[lightbox.index].startsWith('http') ? lightbox.images[lightbox.index] : `${ASSET_BASE}${lightbox.images[lightbox.index]}`} 
+            src={lightbox.images[lightbox.index].startsWith('http') ? lightbox.images[lightbox.index] : `${ASSET_BASE}${lightbox.images[lightbox.index]}.webp`} 
             className="max-h-[85vh] max-w-full object-contain shadow-2xl transition-all duration-500"
             onClick={e => e.stopPropagation()}
             alt="Gallery item"
@@ -142,56 +145,31 @@ const App: React.FC = () => {
         </div>
       )}
 
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 h-20 md:h-24 bg-[#F7F2ED]/95 backdrop-blur-md border-b border-gray-200 shadow-sm px-4 md:px-12 flex items-center justify-between">
-        <a href="#" className="h-full flex items-center py-2 flex-shrink-0">
-          {/* Logo updated to circle shape to match IG */}
-          <img 
-            src={LOGO_URL} 
-            alt="Nailsbylittleboo" 
-            className="h-10 md:h-14 lg:h-16 aspect-square object-cover rounded-full border border-gray-100 shadow-sm" 
-          />
-        </a>
-        
-        <nav className="hidden lg:flex gap-8 text-[11px] font-bold tracking-[0.2em] uppercase">
-          {['Gallery', 'Services', 'Artists', 'Course', 'Contact'].map(item => (
-            <a key={item} href={`#${item.toLowerCase()}`} className="hover:text-gray-500 transition-colors">{item}</a>
-          ))}
-        </nav>
-
-        <div className="lg:hidden flex gap-3 text-[10px] font-bold tracking-[0.1em] uppercase overflow-x-auto no-scrollbar py-2 pr-4">
-           <a href="#gallery" className="px-3">Gallery</a>
-           <a href="#services" className="px-3">Services</a>
-           <a href="#course" className="px-3">Course</a>
-           <a href="#contact" className="px-3">Contact</a>
-        </div>
+      {booking&&<Booking phone={WHATSAPP_NUMBER} artists={ARTISTS.map(a=>a.name)} close={()=>book(false)}/>}
+      <header className="mast">
+        <button aria-expanded={menu} onClick={()=>toggle(!menu)}>{menu?'Close':'☰  Menu'}</button>
+        <a className="mark" href="#" onClick={()=>toggle(false)}><img alt="Nailsbylittleboo House of Art" src="/kl-mark.webp"/></a>
+        <nav className={menu?'shown':''}>{['Gallery','Services','Artists','Course','Contact'].map(t=><a key={t} href={'#'+t.toLowerCase()} onClick={()=>toggle(false)}>{t}</a>)}</nav>
+        <button className="coffee" onClick={()=>{toggle(false);book(true)}}>Book</button>
       </header>
-
-      {/* Hero Section */}
-      <section className="relative w-full h-[75vh] md:h-[calc(100vh-6rem)] mt-20 md:mt-24 bg-gray-900 group">
+      {menu&&<button aria-label="Close menu" className="veil" onClick={()=>toggle(false)}/>}
+      <section className="hero relative">
         {HERO_SLIDES.map((slide, idx) => (
           <div key={slide} className={`absolute inset-0 transition-opacity duration-[2000ms] ease-in-out ${currentHero === idx ? 'opacity-100' : 'opacity-0'}`}>
-            <img src={`${ASSET_BASE}${slide}`} className="w-full h-full object-cover object-center" alt="Hero Slide" />
+            <img fetchPriority={idx===0?"high":"low"} srcSet={ASSET_BASE+"small-"+slide+".webp 880w, "+ASSET_BASE+slide+".webp 1680w"} sizes="100vw" src={ASSET_BASE+slide+".webp"} className="w-full h-full object-cover object-center" alt="Hero Slide" />
             <div className="absolute inset-0 bg-black/10" />
           </div>
         ))}
         
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center transform translate-y-16 md:translate-y-24">
-          <h1 className="text-white text-xl md:text-4xl font-serif tracking-[0.2em] uppercase drop-shadow-2xl mb-8 leading-tight">
-            Premium Japanese <br className="hidden md:block" /> Nail Art Salon
-          </h1>
-          <a 
-            href={`https://wa.me/${WHATSAPP_NUMBER}`}
-            target="_blank"
-            className="px-10 md:px-14 py-3.5 md:py-4 bg-[#F7F2ED] text-gray-800 font-bold tracking-[0.2em] uppercase hover:bg-white transition-all shadow-xl rounded-sm text-[10px] md:text-xs"
-          >
-            Book Appointment
-          </a>
+        <div className="heroText">
+          <p>Sunway Geo · Kuala Lumpur</p>
+          <h1>Japanese Nail Art</h1>
+          <button onClick={()=>book(true)}>Book an appointment</button>
         </div>
 
-        <div className="absolute bottom-10 left-0 right-0 z-20 flex justify-center gap-3">
+        <div className="absolute bottom-6 left-0 right-0 z-20 flex justify-center gap-3">
           {HERO_SLIDES.map((_, idx) => (
-            <button key={idx} onClick={() => setCurrentHero(idx)} className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full transition-all ${currentHero === idx ? 'bg-white scale-150' : 'bg-white/30'}`} />
+            <button aria-label={"Slide "+(idx+1)} key={idx} onClick={() => setCurrentHero(idx)} className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full transition-all ${currentHero === idx ? 'bg-white scale-150' : 'bg-white/30'}`} />
           ))}
         </div>
       </section>
@@ -200,10 +178,10 @@ const App: React.FC = () => {
       <section id="gallery" className="py-20 md:py-28 px-4">
         <div className="max-w-7xl mx-auto text-center">
           <h2 className="text-3xl md:text-5xl font-serif mb-4 tracking-wide text-black/80">Art Gallery</h2>
-          <p className="text-gray-400 text-[10px] md:text-xs tracking-[0.3em] uppercase mb-12">Professional Craftsmanship</p>
+          <p className="text-gray-400 text-[10px] md:text-xs tracking-[0.3em] uppercase mb-12">From our Instagram</p>
           
           <div className="w-full bg-white rounded-xl p-2 md:p-6 shadow-sm border border-gray-100 overflow-hidden min-h-[500px]">
-            <script src="https://elfsightcdn.com/platform.js" async></script>
+            
             <div className="elfsight-app-ecf4cf75-bd8e-436d-be60-0f299a9d4861" data-elfsight-app-lazy></div>
           </div>
           
@@ -234,7 +212,7 @@ const App: React.FC = () => {
                 onClick={() => openLightbox(MENU_IMAGES, idx)}
                 className="group relative cursor-zoom-in overflow-hidden aspect-[3/4] shadow-md rounded-sm bg-gray-50 flex flex-col"
               >
-                <img src={`${ASSET_BASE}${img}`} className="w-full h-auto object-cover transition duration-1000 group-hover:scale-105" alt={`Menu Page ${idx + 1}`} />
+                <img loading="lazy" decoding="async" src={ASSET_BASE+"small-"+img+".webp"} className="w-full h-auto object-cover transition duration-1000 group-hover:scale-105" alt={`Menu Page ${idx + 1}`} />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition duration-500 flex items-center justify-center">
                    <div className="bg-white/95 text-black text-[9px] font-bold uppercase tracking-[0.2em] px-4 py-2 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">Zoom</div>
                 </div>
@@ -254,7 +232,7 @@ const App: React.FC = () => {
             {ARTISTS.map((artist) => (
               <div key={artist.name} className="group flex flex-col items-center">
                 <div className="relative w-full aspect-[3/4] overflow-hidden bg-gray-50 mb-3 md:mb-4 rounded-sm">
-                  <img src={`${ASSET_BASE}${artist.img}`} className="w-full h-full object-cover transition duration-700 group-hover:scale-105" alt={artist.name} />
+                  <img loading="lazy" decoding="async" src={ASSET_BASE+artist.img+".webp"} className="w-full h-full object-cover transition duration-700 group-hover:scale-105" alt={artist.name} />
                 </div>
                 <h3 className="text-sm md:text-lg font-serif tracking-wide text-black">{artist.name}</h3>
                 {artist.ig && (
@@ -284,7 +262,7 @@ const App: React.FC = () => {
             {COURSES.map((course) => (
               <div key={course.title} className="bg-white flex flex-col shadow-xl rounded-sm overflow-hidden border border-gray-100 group">
                 <div className="relative aspect-[4/3] overflow-hidden">
-                  <img src={`${ASSET_BASE}${course.img}`} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" alt={course.title} />
+                  <img loading="lazy" decoding="async" src={ASSET_BASE+course.img+".webp"} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" alt={course.title} />
                   <div className="absolute top-4 left-4 bg-black/80 text-white text-[9px] px-3 py-1.5 rounded-full uppercase tracking-widest">{course.duration}</div>
                 </div>
                 
@@ -396,33 +374,7 @@ const App: React.FC = () => {
         </div>
       </section>
 
-      {/* Floating WhatsApp FAB - Corrected Logo & Pulse Animation */}
-      <a 
-        href={`https://wa.me/${WHATSAPP_NUMBER}`}
-        target="_blank"
-        className="fixed bottom-6 right-6 z-[100] bg-[#25d366] text-white p-5 rounded-full shadow-2xl hover:bg-[#1ebe57] transition-all duration-300 flex items-center justify-center group animate-pulse-wa"
-      >
-        <WhatsAppLogo className="w-8 h-8 md:w-9 md:h-9" />
-        <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 ease-in-out whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.2em] ml-0 group-hover:ml-3">
-          Book Appointment
-        </span>
-      </a>
-
-      <style>{`
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        img { user-select: none; -webkit-user-drag: none; }
-        html { scroll-behavior: smooth; }
-
-        @keyframes pulse-wa {
-          0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.4); }
-          50% { transform: scale(1.15); box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
-          100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
-        }
-        .animate-pulse-wa {
-          animation: pulse-wa 2s infinite ease-in-out;
-        }
-      `}</style>
+      <button className="quick" aria-label="Book via WhatsApp" onClick={()=>book(true)}><WhatsAppLogo className="w-6 h-6"/></button>
     </div>
   );
 };
