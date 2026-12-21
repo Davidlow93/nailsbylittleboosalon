@@ -1,5 +1,6 @@
 import React,{useState,useRef,useEffect} from 'react';
-const blank=()=>({mani:'',pedi:'',mr:'No',pr:'No',md:'No',pd:'No',extension:'No',pe:'No',artist:'Any available'});
+const blank=()=>({mani:'',pedi:'',mr:'No',pr:'No',md:'',pd:'No',extension:'No',pe:'No',artist:'Any available'});
+const designOnly=(artist:string)=>['Shean Yuan','Ke Xin','Ivy'].includes(artist);
 const yn=['Yes','No'];
 export default function Booking({phone,artists,close}:{phone:string,artists:string[],close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null);
@@ -39,6 +40,8 @@ export default function Booking({phone,artists,close}:{phone:string,artists:stri
    const lines=['Hi Nailsbylittleboo KL! I’d like to check availability.','Name: '+value('name'),'Preferred date: '+value('date').split('-').reverse().join('/'),'Preferred time: '+(value('time')||'Flexible'),'Pax: '+people.length];
    for(const [i,g] of people.entries()){
      if(g.mani==='No'&&g.pedi==='No')return fail('Please select a service for guest '+(i+1)+'.');
+     if(g.mani==='Yes'&&(!g.md||(designOnly(g.artist)&&!['Simple','Exclusive'].includes(g.md))))
+       return fail('Please check the manicure design for guest '+(i+1)+'.');
      lines.push('','Guest '+(i+1)+' · '+g.artist);
      for(const k of ['mani','pedi'] as const){
        lines.push((k==='mani'?'Classic gel manicure: ':'Classic gel pedicure: ')+g[k]);
@@ -57,26 +60,35 @@ export default function Booking({phone,artists,close}:{phone:string,artists:stri
  <div className="pair"><label>Preferred date<input type="date" name="date" min={today()} required/></label><label>Preferred time <small>(optional)</small><input type="time" name="time"/></label></div>
  <div className="pax">Pax <button type="button" disabled={people.length===1} aria-label="Remove guest" onClick={()=>{set(people.slice(0,-1));fail('')}}>–</button>{people.length}<button type="button" aria-label="Add guest" onClick={()=>set([...people,blank()])}>+</button></div>
  {people.map((g,i)=>{
-    const change=(key:keyof typeof g,value:string)=>set(people.map((v,j)=>j===i?{...v,[key]:value}:v));
+    const restricted=designOnly(g.artist);
+    const single=g.mani==='Yes'&&g.md==='No';
+    const change=(key:keyof typeof g,value:string)=>set(people.map((v,j)=>{
+      if(j!==i)return v;
+      const next={...v,[key]:value};
+      if(next.mani!=='Yes'||(designOnly(next.artist)&&next.md==='No'))next.md='';
+      return next;
+    }));
     const field=(key:keyof typeof g,label:string,options=yn)=>
       <div className="choice" role="group" aria-label={label}>
         <span>{label}</span>
         <div>{options.map(o=><label key={o}>
-          <input type="radio" required name={i+'-'+key} value={o} checked={g[key]===o} onChange={()=>change(key,o)}/>
-          <span>{o}</span>
+          <input type="radio" disabled={key==='md'&&o==='No'&&restricted} required name={i+'-'+key} value={o} checked={g[key]===o} onChange={()=>change(key,o)}/>
+          <span style={key==='md'&&o==='No'&&restricted?{opacity:0.4,textDecoration:'line-through'}:undefined}>{o}</span>
         </label>)}</div>
       </div>;
     return <fieldset key={i}><legend>Guest {i+1}</legend>
     <label>Preferred artist<select value={g.artist} onChange={e=>change('artist',e.target.value)}>
-      {['Any available',...artists].map(a=><option key={a}>{a}</option>)}
+      {['Any available',...artists].map(a=><option key={a} disabled={single&&designOnly(a)}>{a}</option>)}
     </select></label>
-    <p className="artistNote">Shean Yuan (SY), Ke Xin (KX) and Ivy do not offer single-colour sets.</p>
+    <p className="artistNote">Shean Yuan (SY), Ke Xin (KX) and Ivy do not offer single-colour manicures.</p>
     <div className="service">
       {field('mani','Classic gel manicure')}
       {g.mani==='Yes'&&<>
         {field('mr','Removal')}
         {field('extension','Extension',['Full set','Few nails','No'])}
         {field('md','Design',['Simple','Exclusive','No'])}
+        {restricted&&<p className="artistNote">{g.artist} requires a Simple or Exclusive design.</p>}
+        {single&&<p className="artistNote">For single colour, choose any available artist except Shean Yuan, Ke Xin and Ivy.</p>}
       </>}
     </div>
     <div className="service">
