@@ -1,3 +1,4 @@
+import {showServicePrices} from './visibility.json';
 import './studio.css';
 import Booking, {Illustration} from './Booking';
 
@@ -149,7 +150,7 @@ const App: React.FC = () => {
       <header className="mast">
         <button aria-expanded={menu} onClick={()=>toggle(!menu)}>{menu?'Close':'☰  Menu'}</button>
         <a className="mark" aria-label="Nailsbylittleboo KL home" href="#" onClick={()=>toggle(false)}><Illustration/></a>
-        <nav className={menu?'shown':''}>{['Gallery','Services','Artists','Course','Contact'].map(t=><a key={t} href={'#'+t.toLowerCase()} onClick={()=>toggle(false)}>{t}</a>)}</nav>
+        <nav className={menu?'shown':''}>{['Gallery',...(showServicePrices ? ['Services'] : []),'Artists','Course','Contact'].map(t=><a key={t} href={'#'+t.toLowerCase()} onClick={()=>toggle(false)}>{t}</a>)}</nav>
         <button className="coffee" onClick={()=>{toggle(false);book(true)}}>Book</button>
       </header>
       {menu&&<button aria-label="Close menu" className="veil" onClick={()=>toggle(false)}/>}
@@ -198,7 +199,7 @@ const App: React.FC = () => {
       </section>
 
       {/* Services */}
-      <section id="services" className="py-20 md:py-28 bg-white/40 border-y border-gray-100">
+      {showServicePrices && <section id="services" className="py-20 md:py-28 bg-white/40 border-y border-gray-100">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-5xl font-serif mb-4">Our Services</h2>
@@ -221,7 +222,7 @@ const App: React.FC = () => {
           </div>
           <p className="mt-10 text-center text-gray-400 text-[10px] uppercase tracking-[0.2em] italic">Click to view services and pricing</p>
         </div>
-      </section>
+      </section>}
 
       {/* Artists */}
       <section id="artists" className="py-20 md:py-28 bg-white">
