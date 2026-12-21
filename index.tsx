@@ -1,5 +1,5 @@
 import './studio.css';
-import Booking from './Booking';
+import Booking, {Illustration} from './Booking';
 
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -148,7 +148,7 @@ const App: React.FC = () => {
       {booking&&<Booking phone={WHATSAPP_NUMBER} artists={ARTISTS.filter(a=>!['Boo','Sook Wei'].includes(a.name)).map(a=>a.name)} close={()=>book(false)}/>}
       <header className="mast">
         <button aria-expanded={menu} onClick={()=>toggle(!menu)}>{menu?'Close':'☰  Menu'}</button>
-        <a className="mark" href="#" onClick={()=>toggle(false)}><img alt="Nailsbylittleboo House of Art" src="/kl-vol01.webp"/></a>
+        <a className="mark" aria-label="Nailsbylittleboo KL home" href="#" onClick={()=>toggle(false)}><Illustration/></a>
         <nav className={menu?'shown':''}>{['Gallery','Services','Artists','Course','Contact'].map(t=><a key={t} href={'#'+t.toLowerCase()} onClick={()=>toggle(false)}>{t}</a>)}</nav>
         <button className="coffee" onClick={()=>{toggle(false);book(true)}}>Book</button>
       </header>

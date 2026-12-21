@@ -4,14 +4,13 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root{--milk:#faf6ef;--bean:#593b2b;--line:#dfd2c5;scroll-padding-top:92px}
+:root{--milk:#faf6ef;--bean:#593b2b;--line:#dfd2c5;scroll-padding-top:76px}
 body,.font-sans{font-family:Lora,Georgia,serif;background:var(--milk);color:var(--bean)}
 .font-serif,h1,.booking h2{font-family:Eczar,Georgia,serif;font-weight:400}
 section h2,#artists h3{color:var(--bean);letter-spacing:0}
-.mast{height:92px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--milk);z-index:60;color:var(--bean);padding:0 5%;font-size:14px;border-bottom:1px solid var(--line)}
+.mast{height:76px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--milk);z-index:60;color:var(--bean);padding:0 5%;font-size:14px;border-bottom:1px solid var(--line)}
 #root>div{overflow:clip}
-.mark{width:96px;height:80px;position:relative;overflow:hidden}
-.mark img{position:absolute;width:248px;max-width:none;top:-57px;left:-81px;mix-blend-mode:multiply}
+.mark{width:68px}.portrait{width:100%;display:block}
 .mast nav{display:none}
 .mast nav.shown{display:grid;position:absolute;inset:100% 0 auto;background:var(--milk);padding:10px 6% 24px}
 .mast nav a{padding:13px 0;border-top:1px solid var(--line)}
@@ -27,26 +26,6 @@ section h2,#artists h3{color:var(--bean);letter-spacing:0}
 #gallery h2+p{font:24px Caveat,cursive;text-transform:none;color:#86583e;letter-spacing:0;margin-bottom:26px}
 #artists a{font-family:Arial,sans-serif}
 #course .shadow-xl{box-shadow:0 6px 24px #582b100b}
-.booking{margin:auto;width:min(100%,520px);max-width:100%;max-height:92dvh;overscroll-behavior:contain;border-radius:18px;background:var(--milk);color:var(--bean);padding:0}
-.booking::backdrop{background:#22150ca3}
-.booking header,.pax{display:flex;justify-content:space-between;align-items:center}
-.booking header{position:sticky;top:0;background:var(--milk);padding:14px 22px 8px;border-bottom:1px solid var(--line);z-index:1}
-.booking small{letter-spacing:.15em;font-size:11px;text-transform:uppercase}
-.booking h2{font-size:29px;line-height:1.25}
-.booking header button,.pax button{border-radius:50%;border:1px solid var(--line);width:40px;height:40px;font-size:22px}
-.booking form{padding:0 20px 28px;font-size:14px}
-.booking label{display:block;margin-top:14px;min-width:0}
-.booking :is(input:not([type=radio]),select,textarea){display:block;box-sizing:border-box;font:16px/1.35 Lora,serif;background:white;border:1px solid var(--line);padding:10px 8px;width:100%;min-width:0;min-height:46px;margin-top:5px;border-radius:8px}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pax{margin:17px 0;gap:16px}
-.pax button:first-child{margin-left:auto}
-.pax button:disabled{opacity:.35}
-.booking fieldset{border-top:1px solid var(--line);margin:22px 0;min-width:0}
-.booking legend{font:22px Eczar;padding-right:14px}
-.booking p{margin:14px 0;line-height:1.55}
-.booking [role=alert]{color:#a02920}
-.booking .coffee,.booking a{width:100%;display:block;text-align:center;padding:15px 0}
-.booking a{text-decoration:underline}
 @media(max-width:767px){
  #gallery,#artists,#course,#services,#contact{padding-block:48px}
  #contact .p-10{padding:20px}
@@ -55,7 +34,6 @@ section h2,#artists h3{color:var(--bean);letter-spacing:0}
  #artists a{font-size:9px}
  .booking{margin:auto auto 0;border-radius:20px 20px 0 0}
 }
-@media(max-width:365px){.pair{grid-template-columns:1fr;gap:0}}
 @media(min-width:850px){
  .mast>button:first-child{display:none}
  .mast nav,.mast nav.shown{display:flex;gap:32px;position:static;padding:0}
@@ -68,26 +46,68 @@ section h2,#artists h3{color:var(--bean);letter-spacing:0}
 .heroText p{text-shadow:0 1px 4px #382011}
 #gallery h2{color:var(--bean)}
 
+
+.booking{margin:auto;width:min(100%,500px);max-width:100%;max-height:92dvh;border-radius:18px;background:#f7f3ea;color:var(--bean);padding:0;--edge:#cbb8a7;--wash:#fffaf3}
 .booking[open]{display:flex;flex-direction:column;overflow:hidden}
-.booking header{flex:none}
-.booking form{overflow-y:auto;overscroll-behavior:contain;min-height:0;scroll-padding:16px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-.booking input[type=date],.booking input[type=time]{max-width:100%;height:48px;color:var(--bean)}
-.booking input::-webkit-date-and-time-value{text-align:left}
-.booking label small{font-size:12px;letter-spacing:0;text-transform:none}
-.booking .artistNote{font-size:13px;margin:9px 0 15px;color:#774b33}
-.service{border-top:1px solid var(--line);padding:14px 0}
-.choice+.choice{margin-top:13px}
-.choice:first-child>span{font-size:16px}
-.choice>div{display:flex;gap:6px;margin-top:6px}
-.choice label{position:relative;flex:1;margin:0;cursor:pointer}
+.booking::backdrop{background:#291a1060}
+.booking header{position:relative;display:flex;align-items:center;justify-content:space-between;flex:none;padding:18px 18px 10px}
+.booking small,.choice>span,.booking .coffee,.picker{display:flex;align-items:center;gap:6px}
+.booking small{font-size:12px}
+.booking small svg,.picker svg{width:14px;flex:none}
+.booking h2{font:32px/1.25 Lora,serif;letter-spacing:-1.3px;margin-top:5px}
+.booking .portrait{width:56px;margin-right:30px}
+.booking header button{position:absolute;right:1px;top:1px;width:44px;height:44px;font:28px/1 Arial}
+.booking form{overflow-y:auto;overscroll-behavior:contain;min-height:0;scroll-padding:12px;padding:4px 18px calc(10px + env(safe-area-inset-bottom));font-size:13px}
+.visit{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr) 86px;gap:8px;font-size:12px;margin-bottom:10px}
+.picker,.pax,.inlineRow input,.inlineRow select,.booking textarea{background:var(--wash);border:1px solid var(--edge);border-radius:8px;height:42px;min-width:0;width:100%;box-sizing:border-box}
+.picker,.pax{margin-top:5px;position:relative;font-size:14px}
+.picker{padding:0 7px;white-space:nowrap;overflow:hidden}
+.picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;appearance:none;min-width:0}
+.picker:focus-within,.choice input:focus-visible+span{outline:2px solid #96694a;outline-offset:1px}
+.pax{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.pax button{width:36%;height:100%;font-size:19px}
+.pax button:disabled{opacity:.35}
+.inlineRow{display:grid;grid-template-columns:32% minmax(0,1fr);align-items:center;gap:6px;margin:7px 0}
+.inlineRow input,.inlineRow select,.booking textarea{font-size:16px;padding:0 9px;height:38px}
+.booking fieldset{min-width:0;margin:0}
+.booking fieldset+fieldset{margin-top:12px}
+.booking legend{font-size:17px;padding-top:6px}
+.booking .artistNote,.quote{font:12px/1.4 Arial,sans-serif;color:#71513e}
+.artistNote{margin:5px 0 10px}
+.service{border-top:1px solid var(--line);padding:11px 0}
+.choice{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.choice:first-child>span{font-size:clamp(14px,4.2vw,17px);letter-spacing:-.4px}
+.choice svg{width:24px;flex:none}
+.choice>div{display:flex;flex:none;padding:3px;border-radius:30px;border:1px solid var(--edge);background:var(--wash)}
+.choice label{position:relative;cursor:pointer}
 .choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.choice label span{display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:white;min-height:44px;font-size:14px}
-.choice input:checked+span{background:var(--bean);color:white;border-color:var(--bean)}
-.choice input:focus-visible+span{outline:2px solid #905430;outline-offset:2px}
+.choice label span{display:grid;place-items:center;border-radius:24px;height:34px;min-width:46px;padding:0 10px}
+.choice input:checked+span{background:var(--bean);color:white}
+.choice+.choice{margin-top:8px}
+.choice+.choice label span{font-size:12px;padding:0 9px}
+.booking details{border-top:1px solid var(--line);padding:12px 0}
+.booking summary{cursor:pointer;list-style:none}
+.booking summary::-webkit-details-marker{display:none}
+.booking summary:before{content:'+  '}
+.booking details[open] summary:before{content:'−  '}
+.booking textarea{height:70px;margin-top:7px;padding:7px}
+.quote{display:grid;grid-template-columns:1fr .85fr 1.22fr;gap:8px;padding:11px;background:#f1e8de;border-radius:10px}
+.quote div+div{border-left:1px solid var(--line);padding-left:8px}
+.quote p{grid-column:1/-1}
+.booking [role=alert]{color:#91291d;margin-top:8px}
+.booking .coffee{justify-content:center;width:100%;margin:13px 0 0;height:46px;font-size:15px}
+.booking .coffee svg{width:18px}
+.booking a{display:block;text-align:center;text-decoration:underline;padding:12px 0;font-size:12px}
 @media(max-width:767px){
- .booking[open]{position:fixed;inset:calc(var(--offset,0px) + 8px) 0 auto;margin:0 auto;height:calc(var(--visible,100dvh) - 8px);max-height:none}
- .booking .pair{grid-template-columns:minmax(0,1fr);gap:0}
- .booking header{padding:10px 20px}
- .booking header small{display:none}
- .booking h2{font-size:25px}
+ .booking[open]{position:fixed;inset:var(--offset,0px) 0 auto;margin:0 auto;height:var(--visible,100dvh);max-height:none;border-radius:0}
 }
+@media(max-width:370px){
+ .booking form,.booking header{padding-inline:12px}
+ .visit{gap:5px;font-size:11px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 76px}
+ .picker{font-size:12px;gap:3px;padding:0 4px}
+ .inlineRow{font-size:12px;grid-template-columns:34% minmax(0,1fr)}
+ .choice label span{min-width:39px;padding:0 6px}
+ .choice+.choice label span{padding:0 6px}
+ .booking h2{font-size:28px}
+}
+@media(max-height:500px){.booking header{padding-block:7px}.booking header small,.booking .portrait{display:none}.booking h2{font-size:23px}}
